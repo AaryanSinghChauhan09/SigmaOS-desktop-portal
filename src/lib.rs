@@ -1,11 +1,11 @@
-// SPDX-License-Identifier: MIT OR Apache-2.0
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS-desktop-portal — XDG desktop portal backend (screenshot, files).
 //!
 //! Implements XDG Desktop Portal protocol primitives: FileChooser request options,
 //! Screenshot captures (fullscreen, window, selection), session token tracking,
 //! and fail-closed permission models.
 //!
-//! Inspired by Omarchy's Wayland security isolation, Hyprland's `xdg-desktop-portal-hyprland` backend,
+//! SigmaOS-native component's Wayland security isolation, Hyprland's `xdg-desktop-portal-hyprland` backend,
 //! and Catppuccin Mocha's portal dialog accents.
 //!
 //! Principles: zero unsafe code, strict handle validation, pure `std`.
