@@ -32,7 +32,9 @@ impl fmt::Display for PortalError {
         match self {
             Self::InvalidAppId(id) => write!(f, "invalid client app ID: '{id}'"),
             Self::SessionNotFound(tok) => write!(f, "portal session '{tok}' not found"),
-            Self::PermissionDenied(msg) => write!(f, "access denied by portal security policy: {msg}"),
+            Self::PermissionDenied(msg) => {
+                write!(f, "access denied by portal security policy: {msg}")
+            }
             Self::InvalidScreenshotMode(m) => write!(f, "unsupported screenshot mode: '{m}'"),
             Self::EmptySelection => write!(f, "file chooser dialog returned no files"),
             Self::RequestCancelled => write!(f, "request was cancelled by the user"),
@@ -62,7 +64,11 @@ pub struct FileChooserRequest {
 }
 
 impl FileChooserRequest {
-    pub fn new(app_id: impl Into<String>, title: impl Into<String>, mode: FileChooserMode) -> Result<Self, PortalError> {
+    pub fn new(
+        app_id: impl Into<String>,
+        title: impl Into<String>,
+        mode: FileChooserMode,
+    ) -> Result<Self, PortalError> {
         let app_id = app_id.into().trim().to_string();
         if app_id.is_empty() || !app_id.contains('.') {
             return Err(PortalError::InvalidAppId(app_id));
@@ -120,14 +126,25 @@ impl PortalBackend {
             return Err(PortalError::InvalidAppId(app_id.to_string()));
         }
         self.next_handle_id += 1;
-        let token = format!("/org/freedesktop/portal/desktop/request/{}/{}", app_id.replace('.', "_"), self.next_handle_id);
+        let token = format!(
+            "/org/freedesktop/portal/desktop/request/{}/{}",
+            app_id.replace('.', "_"),
+            self.next_handle_id
+        );
         self.sessions.insert(token.clone(), app_id.to_string());
         Ok(token)
     }
 
-    pub fn handle_file_chooser(&self, req: &FileChooserRequest, selected: Vec<String>) -> Result<PortalResponse, PortalError> {
+    pub fn handle_file_chooser(
+        &self,
+        req: &FileChooserRequest,
+        selected: Vec<String>,
+    ) -> Result<PortalResponse, PortalError> {
         if selected.is_empty() {
-            return Ok(PortalResponse { response_code: 1, uris: Vec::new() });
+            return Ok(PortalResponse {
+                response_code: 1,
+                uris: Vec::new(),
+            });
         }
         Ok(PortalResponse {
             response_code: 0,
@@ -135,7 +152,11 @@ impl PortalBackend {
         })
     }
 
-    pub fn handle_screenshot(&self, req: &ScreenshotRequest, save_path: Option<String>) -> Result<PortalResponse, PortalError> {
+    pub fn handle_screenshot(
+        &self,
+        req: &ScreenshotRequest,
+        save_path: Option<String>,
+    ) -> Result<PortalResponse, PortalError> {
         match save_path {
             Some(path) => Ok(PortalResponse {
                 response_code: 0,
@@ -149,7 +170,9 @@ impl PortalBackend {
     }
 
     pub fn close_session(&mut self, token: &str) -> Result<(), PortalError> {
-        self.sessions.remove(token).ok_or_else(|| PortalError::SessionNotFound(token.to_string()))?;
+        self.sessions
+            .remove(token)
+            .ok_or_else(|| PortalError::SessionNotFound(token.to_string()))?;
         Ok(())
     }
 }
@@ -163,12 +186,19 @@ mod tests {
     #[test]
     fn file_chooser_request_validation() {
         // Arrange & Act
-        let valid = FileChooserRequest::new("org.sigmaos.writer", "Open Document", FileChooserMode::OpenFile);
+        let valid = FileChooserRequest::new(
+            "org.sigmaos.writer",
+            "Open Document",
+            FileChooserMode::OpenFile,
+        );
         let invalid = FileChooserRequest::new("not_an_app_id", "Open", FileChooserMode::OpenFile);
 
         // Assert
         assert!(valid.is_ok());
-        assert_eq!(invalid, Err(PortalError::InvalidAppId("not_an_app_id".into())));
+        assert_eq!(
+            invalid,
+            Err(PortalError::InvalidAppId("not_an_app_id".into()))
+        );
     }
 
     #[test]
@@ -191,10 +221,14 @@ mod tests {
     fn file_chooser_response_success_and_cancel() {
         // Arrange
         let backend = PortalBackend::new();
-        let req = FileChooserRequest::new("org.sigmaos.app", "Select File", FileChooserMode::OpenFile).unwrap();
+        let req =
+            FileChooserRequest::new("org.sigmaos.app", "Select File", FileChooserMode::OpenFile)
+                .unwrap();
 
         // Act
-        let ok_resp = backend.handle_file_chooser(&req, vec!["/home/user/doc.txt".into()]).unwrap();
+        let ok_resp = backend
+            .handle_file_chooser(&req, vec!["/home/user/doc.txt".into()])
+            .unwrap();
         let cancel_resp = backend.handle_file_chooser(&req, vec![]).unwrap();
 
         // Assert
@@ -215,7 +249,9 @@ mod tests {
         };
 
         // Act
-        let success = backend.handle_screenshot(&req, Some("/tmp/shot.png".into())).unwrap();
+        let success = backend
+            .handle_screenshot(&req, Some("/tmp/shot.png".into()))
+            .unwrap();
         let cancelled = backend.handle_screenshot(&req, None).unwrap();
 
         // Assert
@@ -229,6 +265,9 @@ mod tests {
         // Arrange
         let err = PortalError::PermissionDenied("camera restricted".into());
         // Act & Assert
-        assert_eq!(format!("{err}"), "access denied by portal security policy: camera restricted");
+        assert_eq!(
+            format!("{err}"),
+            "access denied by portal security policy: camera restricted"
+        );
     }
 }
