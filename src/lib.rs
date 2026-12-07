@@ -15,6 +15,8 @@
 use std::collections::HashMap;
 use std::fmt;
 
+pub mod config;
+
 // ── Error types ──────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -25,6 +27,7 @@ pub enum PortalError {
     InvalidScreenshotMode(String),
     EmptySelection,
     RequestCancelled,
+    ConfigParse(String),
 }
 
 impl fmt::Display for PortalError {
@@ -38,6 +41,7 @@ impl fmt::Display for PortalError {
             Self::InvalidScreenshotMode(m) => write!(f, "unsupported screenshot mode: '{m}'"),
             Self::EmptySelection => write!(f, "file chooser dialog returned no files"),
             Self::RequestCancelled => write!(f, "request was cancelled by the user"),
+            Self::ConfigParse(m) => write!(f, "portal config parse error: {m}"),
         }
     }
 }
