@@ -137,7 +137,7 @@ impl PortalBackend {
 
     pub fn handle_file_chooser(
         &self,
-        req: &FileChooserRequest,
+        _req: &FileChooserRequest,
         selected: Vec<String>,
     ) -> Result<PortalResponse, PortalError> {
         if selected.is_empty() {
@@ -154,7 +154,7 @@ impl PortalBackend {
 
     pub fn handle_screenshot(
         &self,
-        req: &ScreenshotRequest,
+        _req: &ScreenshotRequest,
         save_path: Option<String>,
     ) -> Result<PortalResponse, PortalError> {
         match save_path {
