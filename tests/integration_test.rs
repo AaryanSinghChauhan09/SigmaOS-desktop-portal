@@ -185,7 +185,7 @@ fn audit_dirs_merges_conf_and_portal_files() {
     .unwrap();
 
     // Act
-    let audit = config::audit_dirs(&[root.clone()]);
+    let audit = config::audit_dirs(std::slice::from_ref(&root));
 
     // Assert
     assert_eq!(
