@@ -1,6 +1,6 @@
 ---
 name: sigmaos-desktop-portal-maintenance
-description: Maintain SigmaOS-desktop-portal (system): XDG desktop portal backend (screenshot, files)
+description: "Maintain SigmaOS-desktop-portal (system): XDG desktop portal backend (screenshot, files)"
 ---
 
 # SigmaOS-desktop-portal Maintenance & Parity Skill
